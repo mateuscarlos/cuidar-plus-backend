@@ -7,7 +7,12 @@ def test_list_users_unauthenticated_access():
     app.config["TESTING"] = True
     client = app.test_client()
 
-    with patch("src.presentation.api.v1.routes.user_routes.get_db_context") as mock_db:
+    with patch("src.presentation.api.v1.routes.user_routes.get_db_context") as mock_db, \
+         patch("src.presentation.api.middlewares.auth_middleware.settings") as mock_settings:
+
+        # Force production environment to ensure auth is NOT bypassed
+        mock_settings.FLASK_ENV = "production"
+
         mock_session = MagicMock()
         mock_db.return_value.__enter__.return_value = mock_session
 
@@ -29,7 +34,12 @@ def test_get_user_unauthenticated_access():
 
     user_id = "123e4567-e89b-12d3-a456-426614174000"
 
-    with patch("src.presentation.api.v1.routes.user_routes.get_db_context") as mock_db:
+    with patch("src.presentation.api.v1.routes.user_routes.get_db_context") as mock_db, \
+         patch("src.presentation.api.middlewares.auth_middleware.settings") as mock_settings:
+
+        # Force production environment to ensure auth is NOT bypassed
+        mock_settings.FLASK_ENV = "production"
+
         mock_session = MagicMock()
         mock_db.return_value.__enter__.return_value = mock_session
 
