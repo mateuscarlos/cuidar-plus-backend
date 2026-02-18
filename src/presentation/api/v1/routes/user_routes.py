@@ -1,6 +1,7 @@
 """User Routes."""
-from flask import Blueprint, request, jsonify
 from uuid import UUID
+
+from flask import Blueprint, jsonify, request
 
 from src.application.use_cases.users.create_user import (
     CreateUserInput,
@@ -10,13 +11,15 @@ from src.application.use_cases.users.get_user_by_id import GetUserByIdUseCase
 from src.infrastructure.database.session import get_db_context
 from src.infrastructure.repositories.sqlalchemy_user_repository import SQLAlchemyUserRepository
 from src.infrastructure.security.password_hasher import PasswordHasher
-from src.presentation.api.middlewares.auth_middleware import require_auth
+from src.presentation.api.middlewares.auth_middleware import require_auth, require_role
 from src.shared.exceptions.application_exception import ApplicationException
 
 user_bp = Blueprint("users", __name__, url_prefix="/api/v1/users")
 
 
 @user_bp.route("/", methods=["POST"])
+@require_auth
+@require_role("admin")
 def create_user():
     """
     Create a new user.
@@ -71,7 +74,7 @@ def create_user():
         return jsonify({"error": e.message, "code": e.code}), 400
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
-    except Exception as e:
+    except Exception:
         return jsonify({"error": "Internal server error"}), 500
 
 
@@ -86,11 +89,15 @@ def list_users():
         page_size = request.args.get("pageSize", 20, type=int)
 
         with get_db_context() as session:
-            user_repository = SQLAlchemyUserRepository(session)
-
             # Get all users (simplified - you should implement pagination in repository)
             from src.infrastructure.database.models.user_model import UserModel
-            users = session.query(UserModel).offset((page - 1) * page_size).limit(page_size).all()
+
+            users = (
+                session.query(UserModel)
+                .offset((page - 1) * page_size)
+                .limit(page_size)
+                .all()
+            )
             total = session.query(UserModel).count()
 
             return jsonify({
@@ -100,7 +107,8 @@ def list_users():
                         "name": user.full_name,  # Map full_name to name
                         "email": user.email,
                         "role": user.role.upper(),  # Uppercase to match frontend enum
-                        "status": "ACTIVE" if user.is_active else "INACTIVE",  # Map is_active to status
+                        # Map is_active to status
+                        "status": "ACTIVE" if user.is_active else "INACTIVE",
                         "createdAt": user.created_at.isoformat(),
                         "updatedAt": user.updated_at.isoformat(),
                         "lastLogin": user.last_login.isoformat() if user.last_login else None,
@@ -161,5 +169,5 @@ def get_user(user_id: str):
         return jsonify({"error": "Invalid user ID format"}), 400
     except ApplicationException as e:
         return jsonify({"error": e.message, "code": e.code}), 404
-    except Exception as e:
+    except Exception:
         return jsonify({"error": "Internal server error"}), 500
