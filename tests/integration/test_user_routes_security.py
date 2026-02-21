@@ -40,3 +40,51 @@ def test_get_user_unauthenticated_access():
 
         if response.status_code != 401:
              pytest.fail(f"VULNERABLE: /api/v1/users/{user_id} does not require authentication! Status: {response.status_code}")
+
+def test_create_user_unauthenticated_access():
+    app = create_app()
+    app.config["TESTING"] = True
+    client = app.test_client()
+
+    with patch("src.presentation.api.v1.routes.user_routes.get_db_context") as mock_db:
+        mock_session = MagicMock()
+        mock_db.return_value.__enter__.return_value = mock_session
+
+        response = client.post("/api/v1/users/", json={
+            "email": "hacker@example.com",
+            "password": "password123",
+            "full_name": "Hacker",
+            "role": "admin"
+        })
+
+        if response.status_code != 401:
+            pytest.fail(f"VULNERABLE: /api/v1/users/ (POST) is accessible without authentication! Status: {response.status_code}")
+
+def test_create_user_unauthorized_access():
+    app = create_app()
+    app.config["TESTING"] = True
+    client = app.test_client()
+
+    with patch("src.presentation.api.v1.routes.user_routes.get_db_context") as mock_db, \
+         patch("src.presentation.api.middlewares.auth_middleware.JWTHandler") as MockJWTHandler:
+
+        mock_session = MagicMock()
+        mock_db.return_value.__enter__.return_value = mock_session
+
+        # Mock JWT to return a valid token for a non-admin user
+        mock_jwt_handler = MockJWTHandler.return_value
+        mock_jwt_handler.decode_token.return_value = {
+            "sub": "user-uuid",
+            "email": "caregiver@example.com",
+            "role": "caregiver",
+            "type": "access"
+        }
+
+        response = client.post("/api/v1/users/", json={
+            "email": "hacker@example.com",
+            "password": "password123",
+            "full_name": "Hacker",
+            "role": "admin"
+        }, headers={"Authorization": "Bearer valid-token"})
+
+        assert response.status_code == 403, f"Expected 403, got {response.status_code}"
