@@ -19,6 +19,24 @@ def test_root_html(client):
     assert "Cuidar Plus API" in content
     assert "v1" in content  # Version check
 
+def test_root_dark_mode_support(client):
+    """Test that the root endpoint includes dark mode support."""
+    resp = client.get("/", headers={"Accept": "text/html"})
+    assert resp.status_code == 200
+    content = resp.data.decode('utf-8')
+    assert "color-scheme: light dark" in content
+    assert "@media (prefers-color-scheme: dark)" in content
+    assert "--bg-color: #121212" in content
+
+def test_root_accessibility(client):
+    """Test accessibility features on the root page."""
+    resp = client.get("/", headers={"Accept": "text/html"})
+    assert resp.status_code == 200
+    content = resp.data.decode('utf-8')
+    # Check that emojis are hidden from screen readers
+    assert '<span aria-hidden="true">📄</span>' in content
+    assert '<span aria-hidden="true">💓</span>' in content
+
 def test_root_json_default(client):
     """Test that the root endpoint returns JSON by default (no Accept header)."""
     resp = client.get("/")
