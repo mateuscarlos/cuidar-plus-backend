@@ -40,3 +40,24 @@ def test_get_user_unauthenticated_access():
 
         if response.status_code != 401:
              pytest.fail(f"VULNERABLE: /api/v1/users/{user_id} does not require authentication! Status: {response.status_code}")
+
+def test_create_user_unauthenticated_access():
+    """Test that creating a user requires authentication and admin role."""
+    app = create_app()
+    app.config["TESTING"] = True
+    client = app.test_client()
+
+    payload = {
+        "email": "hacker@example.com",
+        "password": "password123",
+        "full_name": "Hacker",
+        "role": "admin"
+    }
+
+    # We don't even need to mock DB because auth check happens before use case execution
+    response = client.post("/api/v1/users/", json=payload)
+
+    if response.status_code == 201:
+        pytest.fail("VULNERABLE: /api/v1/users/ (POST) is accessible without authentication!")
+
+    assert response.status_code == 401, f"Expected 401, got {response.status_code}"
