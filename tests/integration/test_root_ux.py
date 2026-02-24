@@ -19,6 +19,15 @@ def test_root_html(client):
     assert "Cuidar Plus API" in content
     assert "v1" in content  # Version check
 
+def test_dark_mode_support(client):
+    """Test that the root HTML includes dark mode media query and variables."""
+    resp = client.get("/", headers={"Accept": "text/html"})
+    assert resp.status_code == 200
+    content = resp.data.decode('utf-8')
+    assert "@media (prefers-color-scheme: dark)" in content
+    assert "--bg-color: #121212" in content
+    assert "--primary-color: #1a252f" in content
+
 def test_root_json_default(client):
     """Test that the root endpoint returns JSON by default (no Accept header)."""
     resp = client.get("/")
