@@ -7,12 +7,29 @@
     <title>Cuidar Plus API</title>
     <style>
         :root {
+            /* Light Mode (Default) */
             --primary-color: #2c3e50;
             --secondary-color: #3498db;
             --accent-color: #e74c3c;
             --text-color: #333;
             --bg-color: #f4f6f7;
             --card-bg: #fff;
+            --btn-bg: #1e6bb8;
+            --btn-hover-bg: #185a9d;
+            --header-text: #fff;
+            --badge-bg: rgba(255,255,255,0.2);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                /* Dark Mode */
+                --primary-color: #1a252f;
+                --text-color: #e0e0e0;
+                --bg-color: #121212;
+                --card-bg: #1e1e1e;
+                /* Using slightly brighter blue for better visibility on dark bg if needed,
+                   but standard brand blue usually works. Keeping consistent. */
+            }
         }
 
         body {
@@ -29,7 +46,7 @@
 
         header {
             background-color: var(--primary-color);
-            color: white;
+            color: var(--header-text);
             padding: 2rem 1rem;
             text-align: center;
         }
@@ -65,7 +82,7 @@
 
         .btn {
             display: inline-block;
-            background-color: #1e6bb8;
+            background-color: var(--btn-bg);
             color: white;
             padding: 1rem 1.5rem;
             text-decoration: none;
@@ -76,7 +93,7 @@
         }
 
         .btn:hover {
-            background-color: #185a9d;
+            background-color: var(--btn-hover-bg);
         }
 
         .btn:focus {
@@ -88,12 +105,12 @@
             text-align: center;
             padding: 1rem;
             background-color: var(--primary-color);
-            color: white;
+            color: var(--header-text);
             font-size: 0.9rem;
         }
 
         .version-badge {
-            background-color: rgba(255,255,255,0.2);
+            background-color: var(--badge-bg);
             padding: 0.2rem 0.5rem;
             border-radius: 4px;
             font-family: monospace;
