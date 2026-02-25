@@ -41,3 +41,15 @@ def test_root_json_wildcard(client):
     resp = client.get("/", headers={"Accept": "*/*"})
     assert resp.status_code == 200
     assert "application/json" in resp.content_type
+
+
+def test_root_html_dark_mode(client):
+    """Test that the root HTML includes dark mode styles."""
+    resp = client.get("/", headers={"Accept": "text/html"})
+    assert resp.status_code == 200
+    content = resp.data.decode('utf-8')
+    assert "@media (prefers-color-scheme: dark)" in content
+    # Check for variables
+    assert "--btn-bg" in content
+    assert "--header-text" in content
+    assert "#1e6bb8" in content  # Accessible blue
