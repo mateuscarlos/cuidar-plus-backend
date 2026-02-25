@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     
     # Application
     FLASK_APP: str = "src.main:create_app"
-    FLASK_ENV: str = "development"
+    FLASK_ENV: str = "production"
     SECRET_KEY: str
     API_VERSION: str = "v1"
     
