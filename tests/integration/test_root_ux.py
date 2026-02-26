@@ -41,3 +41,23 @@ def test_root_json_wildcard(client):
     resp = client.get("/", headers={"Accept": "*/*"})
     assert resp.status_code == 200
     assert "application/json" in resp.content_type
+
+def test_dark_mode_css_present(client):
+    """Test that the dark mode CSS media query and variables are present in the HTML."""
+    resp = client.get("/", headers={"Accept": "text/html"})
+    assert resp.status_code == 200
+    content = resp.data.decode('utf-8')
+
+    # Check for CSS variables extraction
+    assert "--btn-bg: #1e6bb8;" in content
+    assert "--btn-hover-bg: #185a9d;" in content
+    assert "background-color: var(--btn-bg);" in content
+
+    # Check for Dark Mode media query
+    assert "@media (prefers-color-scheme: dark)" in content
+
+    # Check for Dark Mode overrides
+    assert "--bg-color: #121212;" in content
+    assert "--card-bg: #1e1e1e;" in content
+    assert "--text-color: #e0e0e0;" in content
+    assert "--primary-color: #1a252f;" in content
