@@ -98,14 +98,34 @@
             border-radius: 4px;
             font-family: monospace;
         }
+
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--accent-color);
+            color: white;
+            padding: 8px;
+            z-index: 100;
+            transition: top 0.2s;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .skip-link:focus {
+            top: 0;
+            outline: 3px solid var(--secondary-color);
+            outline-offset: 2px;
+        }
     </style>
 </head>
 <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
     <header>
         <h1>Cuidar Plus API</h1>
     </header>
 
-    <main>
+    <main id="main-content">
         <div class="card">
             <h2>Welcome</h2>
             <p>This is the backend system for <strong>Cuidar Plus</strong>, an elderly care management platform.</p>
@@ -113,10 +133,10 @@
         </div>
 
         <div class="links">
-            <a href="/api/docs" class="btn">
+            <a href="/api/docs" class="btn" aria-label="View API Documentation">
                 📄 API Documentation
             </a>
-            <a href="/health" class="btn">
+            <a href="/health" class="btn" aria-label="View Health Check status">
                 💓 Health Check
             </a>
         </div>
