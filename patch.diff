@@ -1,0 +1,18 @@
+--- src/templates/index.html
++++ src/templates/index.html
+@@ -107,10 +107,10 @@
+         </div>
+
+         <div class="links">
+-            <a href="/api/docs" class="btn">
+-                📄 API Documentation
++            <a href="/api/docs" class="btn" aria-label="API Documentation">
++                <span aria-hidden="true">📄</span> API Documentation
+             </a>
+-            <a href="/health" class="btn">
+-                💓 Health Check
++            <a href="/health" class="btn" aria-label="Health Check">
++                <span aria-hidden="true">💓</span> Health Check
+             </a>
+         </div>
+     </main>
