@@ -1,7 +1,6 @@
 """SQLAlchemy Patient Repository Implementation."""
 from __future__ import annotations
 
-from typing import Optional
 from uuid import UUID
 
 from sqlalchemy.orm import Session
@@ -14,44 +13,43 @@ from src.infrastructure.database.models.patient_model import PatientModel
 
 class SQLAlchemyPatientRepository(PatientRepository):
     """SQLAlchemy implementation of PatientRepository."""
-    
+
     def __init__(self, session: Session) -> None:
         self._session = session
-    
+
     def save(self, patient: Patient) -> Patient:
         """Persist patient to database."""
         patient_model = self._to_model(patient)
         self._session.merge(patient_model)
         self._session.flush()
         return self._to_entity(patient_model)
-    
-    def find_by_id(self, patient_id: UUID) -> Optional[Patient]:
+
+    def find_by_id(self, patient_id: UUID) -> Patient | None:
         """Find patient by ID."""
-        patient_model = self._session.query(PatientModel).filter(
-            PatientModel.id == patient_id
-        ).first()
-        
+        # ⚡ Bolt: Using session.get() instead of query.filter().first()
+        patient_model = self._session.get(PatientModel, patient_id)
+
         return self._to_entity(patient_model) if patient_model else None
-    
+
     def find_by_caregiver(self, caregiver_id: UUID) -> list[Patient]:
         """Find all patients for a specific caregiver."""
         patient_models = self._session.query(PatientModel).filter(
             PatientModel.caregiver_id == caregiver_id
         ).all()
-        
+
         return [self._to_entity(model) for model in patient_models]
-    
+
     def delete(self, patient_id: UUID) -> None:
         """Delete patient by ID."""
         self._session.query(PatientModel).filter(
             PatientModel.id == patient_id
         ).delete()
-    
+
     def find_all(self, skip: int = 0, limit: int = 100) -> list[Patient]:
         """Find all patients with pagination."""
         patient_models = self._session.query(PatientModel).offset(skip).limit(limit).all()
         return [self._to_entity(model) for model in patient_models]
-    
+
     @staticmethod
     def _to_model(patient: Patient) -> PatientModel:
         """Convert domain entity to database model."""
@@ -73,7 +71,7 @@ class SQLAlchemyPatientRepository(PatientRepository):
             created_at=patient.created_at,
             updated_at=patient.updated_at,
         )
-    
+
     @staticmethod
     def _to_entity(model: PatientModel) -> Patient:
         """Convert database model to domain entity."""

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Optional
 from uuid import UUID
 
 from sqlalchemy import or_
@@ -20,54 +19,53 @@ from src.infrastructure.database.models.inventory_item_model import InventoryIte
 
 class SQLAlchemyInventoryItemRepository(InventoryItemRepository):
     """SQLAlchemy implementation of InventoryItemRepository."""
-    
+
     def __init__(self, session: Session) -> None:
         self._session = session
-    
+
     async def create(self, item: InventoryItem) -> InventoryItem:
         """Create a new inventory item."""
         item_model = self._to_model(item)
         self._session.add(item_model)
         self._session.flush()
         return self._to_entity(item_model)
-    
-    async def get_by_id(self, item_id: UUID) -> Optional[InventoryItem]:
+
+    async def get_by_id(self, item_id: UUID) -> InventoryItem | None:
         """Get inventory item by ID."""
-        item_model = self._session.query(InventoryItemModel).filter(
-            InventoryItemModel.id == item_id
-        ).first()
-        
+        # ⚡ Bolt: Using session.get() instead of query.filter().first()
+        item_model = self._session.get(InventoryItemModel, item_id)
+
         return self._to_entity(item_model) if item_model else None
-    
-    async def get_by_code(self, code: str) -> Optional[InventoryItem]:
+
+    async def get_by_code(self, code: str) -> InventoryItem | None:
         """Get inventory item by code."""
         item_model = self._session.query(InventoryItemModel).filter(
             InventoryItemModel.code == code
         ).first()
-        
+
         return self._to_entity(item_model) if item_model else None
-    
-    async def get_by_barcode(self, barcode: str) -> Optional[InventoryItem]:
+
+    async def get_by_barcode(self, barcode: str) -> InventoryItem | None:
         """Get inventory item by barcode."""
         item_model = self._session.query(InventoryItemModel).filter(
             InventoryItemModel.barcode == barcode
         ).first()
-        
+
         return self._to_entity(item_model) if item_model else None
-    
+
     async def list(
         self,
-        search: Optional[str] = None,
-        category: Optional[ItemCategory] = None,
-        status: Optional[ItemStatus] = None,
-        low_stock: Optional[bool] = None,
-        expired: Optional[bool] = None,
+        search: str | None = None,
+        category: ItemCategory | None = None,
+        status: ItemStatus | None = None,
+        low_stock: bool | None = None,
+        expired: bool | None = None,
         skip: int = 0,
         limit: int = 100,
     ) -> tuple[list[InventoryItem], int]:
         """List inventory items with filters."""
         query = self._session.query(InventoryItemModel)
-        
+
         if search:
             search_filter = f"%{search}%"
             query = query.filter(
@@ -77,35 +75,35 @@ class SQLAlchemyInventoryItemRepository(InventoryItemRepository):
                     InventoryItemModel.barcode.like(search_filter),
                 )
             )
-        
+
         if category:
             query = query.filter(InventoryItemModel.category == category.value)
-        
+
         if status:
             query = query.filter(InventoryItemModel.status == status.value)
-        
+
         if low_stock:
             query = query.filter(
                 InventoryItemModel.quantity <= InventoryItemModel.min_quantity
             )
-        
+
         if expired:
             query = query.filter(
                 InventoryItemModel.expiration_date < datetime.utcnow()
             )
-        
+
         total = query.count()
         items = query.offset(skip).limit(limit).all()
-        
+
         return [self._to_entity(model) for model in items], total
-    
+
     async def update(self, item: InventoryItem) -> InventoryItem:
         """Update an inventory item."""
         item_model = self._to_model(item)
         self._session.merge(item_model)
         self._session.flush()
         return self._to_entity(item_model)
-    
+
     async def delete(self, item_id: UUID) -> bool:
         """Delete an inventory item."""
         result = self._session.query(InventoryItemModel).filter(
@@ -113,23 +111,23 @@ class SQLAlchemyInventoryItemRepository(InventoryItemRepository):
         ).delete()
         self._session.flush()
         return result > 0
-    
+
     async def get_low_stock_items(self, limit: int = 100) -> list[InventoryItem]:
         """Get items with low stock."""
         items = self._session.query(InventoryItemModel).filter(
             InventoryItemModel.quantity <= InventoryItemModel.min_quantity
         ).limit(limit).all()
-        
+
         return [self._to_entity(model) for model in items]
-    
+
     async def get_expired_items(self, limit: int = 100) -> list[InventoryItem]:
         """Get expired items."""
         items = self._session.query(InventoryItemModel).filter(
             InventoryItemModel.expiration_date < datetime.utcnow()
         ).limit(limit).all()
-        
+
         return [self._to_entity(model) for model in items]
-    
+
     @staticmethod
     def _to_model(item: InventoryItem) -> InventoryItemModel:
         """Convert domain entity to database model."""
@@ -155,7 +153,7 @@ class SQLAlchemyInventoryItemRepository(InventoryItemRepository):
             created_at=item.created_at,
             updated_at=item.updated_at,
         )
-    
+
     @staticmethod
     def _to_entity(model: InventoryItemModel) -> InventoryItem:
         """Convert database model to domain entity."""
