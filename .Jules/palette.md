@@ -5,3 +5,7 @@
 ## 2024-05-23 - SQLAlchemy SQLite Compatibility
 **Learning:** SQLAlchemy's `create_engine` throws TypeError if `pool_size` or `max_overflow` are passed when using SQLite, unlike Postgres.
 **Action:** When configuring database connections in a mixed environment (Postgres prod / SQLite test), filter out pool arguments for SQLite.
+
+## 2026-03-04 - [Accessibility] Hide Decorative Emojis
+**Learning:** Emojis within UI elements (like buttons or links) can lead to literal descriptions being read by screen readers.
+**Action:** Always wrap non-informational emojis in `<span aria-hidden="true">` and provide a clear `aria-label` on the parent interactive element.
