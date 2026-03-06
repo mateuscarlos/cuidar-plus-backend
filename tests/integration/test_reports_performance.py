@@ -62,8 +62,18 @@ def test_get_summary_performance(client, test_session):
 
     test_session.commit()
 
-    # Run the test
-    response = client.get("/api/v1/reports/summary")
+    # Mock auth bypass for testing performance test
+    with patch("src.presentation.api.middlewares.auth_middleware.JWTHandler") as mock_jwt:
+        mock_handler = mock_jwt.return_value
+        mock_handler.decode_token.return_value = {
+            "sub": str(caregiver.id),
+            "email": "caregiver@test.com",
+            "role": "caregiver",
+            "type": "access"
+        }
+
+        # Run the test
+        response = client.get("/api/v1/reports/summary", headers={"Authorization": "Bearer test"})
 
     assert response.status_code == 200
     data = response.get_json()
