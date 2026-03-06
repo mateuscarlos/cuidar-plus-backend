@@ -4,11 +4,13 @@ from uuid import UUID
 
 from src.infrastructure.database.session import get_db_context
 from src.infrastructure.database.models.provider_model import ProviderModel
+from src.presentation.api.middlewares.auth_middleware import require_auth
 
 provider_bp = Blueprint("providers", __name__, url_prefix="/api/v1/providers")
 
 
 @provider_bp.route("/", methods=["GET"])
+@require_auth
 def list_providers():
     """List providers with filters."""
     try:
@@ -57,6 +59,7 @@ def list_providers():
 
 
 @provider_bp.route("/<provider_id>", methods=["GET"])
+@require_auth
 def get_provider(provider_id: str):
     """Get provider by ID."""
     try:
