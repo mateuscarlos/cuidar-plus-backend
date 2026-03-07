@@ -4,11 +4,13 @@ from uuid import UUID
 
 from src.infrastructure.database.session import get_db_context
 from src.infrastructure.database.models.inventory_item_model import InventoryItemModel
+from src.presentation.api.middlewares.auth_middleware import require_auth
 
 inventory_item_bp = Blueprint("inventory_items", __name__, url_prefix="/api/v1/inventory-items")
 
 
 @inventory_item_bp.route("/", methods=["GET"])
+@require_auth
 def list_inventory_items():
     """List inventory items with filters."""
     try:
@@ -68,6 +70,7 @@ def list_inventory_items():
 
 
 @inventory_item_bp.route("/<item_id>", methods=["GET"])
+@require_auth
 def get_inventory_item(item_id: str):
     """Get inventory item by ID."""
     try:
@@ -109,6 +112,7 @@ def get_inventory_item(item_id: str):
 
 
 @inventory_item_bp.route("/low-stock", methods=["GET"])
+@require_auth
 def get_low_stock_items():
     """Get items with low stock."""
     try:
