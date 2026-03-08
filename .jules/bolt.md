@@ -1,3 +1,6 @@
 ## 2026-02-13 - Missing Indexes on Foreign Keys
 **Learning:** SQLAlchemy models often lacked `index=True` on ForeignKey columns, even if the database migration (Alembic) created the index. This creates a potential for schema drift if models are used to generate migrations in the future. Additionally, some Foreign Keys (like `ReportModel.generated_by`) were missing indexes entirely in both code and DB.
 **Action:** When adding or reviewing models, always verify that `ForeignKey` columns have `index=True` unless there is a specific reason not to index them. Check both the model definition and the migration file.
+## 2026-02-13 - Missing Indexes on Model Columns
+**Learning:** Database tables generated using Alembic or manually may lack necessary indexes that represent optimization opportunities, and these missed index configurations propagate to SQLAlchemy models. As discovered in `InventoryItemModel`, attributes frequently queried like `category` and `status` did not have `index=True`, resulting in slow filtering operations.
+**Action:** When working with SQLAlchemy models and discovering frequently filtered columns, explicitly set `index=True` to dramatically improve query execution times. Ensure that the Python model index configuration is kept in sync with actual query requirements.

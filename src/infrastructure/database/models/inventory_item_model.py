@@ -17,7 +17,7 @@ class InventoryItemModel(Base):
     name = Column(String(255), nullable=False, index=True)
     code = Column(String(50), unique=True, nullable=False, index=True)
     barcode = Column(String(100), unique=True, nullable=True, index=True)
-    category = Column(String(50), nullable=False)
+    category = Column(String(50), nullable=False, index=True) # ⚡ Bolt: added index=True to improve query performance
     description = Column(Text, nullable=True)
     
     # Stock
@@ -27,7 +27,7 @@ class InventoryItemModel(Base):
     unit = Column(String(20), nullable=False)
     
     # Status and Control
-    status = Column(String(50), nullable=False, default="AVAILABLE")
+    status = Column(String(50), nullable=False, default="AVAILABLE", index=True) # ⚡ Bolt: added index=True to improve query performance
     location = Column(String(255), nullable=False)
     batch = Column(String(100), nullable=True)
     expiration_date = Column(DateTime, nullable=True)
