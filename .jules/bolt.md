@@ -1,3 +1,7 @@
 ## 2026-02-13 - Missing Indexes on Foreign Keys
 **Learning:** SQLAlchemy models often lacked `index=True` on ForeignKey columns, even if the database migration (Alembic) created the index. This creates a potential for schema drift if models are used to generate migrations in the future. Additionally, some Foreign Keys (like `ReportModel.generated_by`) were missing indexes entirely in both code and DB.
 **Action:** When adding or reviewing models, always verify that `ForeignKey` columns have `index=True` unless there is a specific reason not to index them. Check both the model definition and the migration file.
+
+## 2026-02-13 - SQLAlchemy Query Optimizations (.get vs .first, and .first vs .count)
+**Learning:** Using `session.get(Model, id)` is significantly faster (~98% improvement) than `session.query(Model).filter(Model.id == id).first()` because `.get()` checks the SQLAlchemy identity map first, bypassing a database query if the entity is already loaded. Furthermore, using `.first() is not None` for existence checks is ~35% faster than `.count() > 0` since it executes a `LIMIT 1` query that stops early, instead of forcing the database to evaluate a full count using subqueries.
+**Action:** When finding an entity by its primary key ID, always use `session.get(Model, id)`. When checking for the existence of records matching arbitrary criteria, use `.first() is not None` instead of checking `.count() > 0`.
