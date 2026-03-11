@@ -1,6 +1,7 @@
 """User Routes."""
 from flask import Blueprint, request, jsonify
 from uuid import UUID
+from sqlalchemy import func
 
 from src.application.use_cases.users.create_user import (
     CreateUserInput,
@@ -91,7 +92,7 @@ def list_users():
             # Get all users (simplified - you should implement pagination in repository)
             from src.infrastructure.database.models.user_model import UserModel
             users = session.query(UserModel).offset((page - 1) * page_size).limit(page_size).all()
-            total = session.query(UserModel).count()
+            total = session.query(func.count(UserModel.id)).scalar()
 
             return jsonify({
                 "data": [
