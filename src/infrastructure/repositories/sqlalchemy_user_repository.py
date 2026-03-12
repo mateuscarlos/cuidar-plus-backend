@@ -47,9 +47,11 @@ class SQLAlchemyUserRepository(UserRepository):
     
     def exists_by_email(self, email: Email) -> bool:
         """Check if user exists by email."""
-        return self._session.query(UserModel).filter(
+        # Performance optimization: use .first() instead of .count() > 0
+        # This translates to a LIMIT 1 query rather than a full count
+        return self._session.query(UserModel.id).filter(
             UserModel.email == str(email)
-        ).count() > 0
+        ).first() is not None
     
     def delete(self, user_id: UUID) -> None:
         """Delete user by ID."""
