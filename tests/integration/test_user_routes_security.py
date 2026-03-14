@@ -40,3 +40,24 @@ def test_get_user_unauthenticated_access():
 
         if response.status_code != 401:
              pytest.fail(f"VULNERABLE: /api/v1/users/{user_id} does not require authentication! Status: {response.status_code}")
+
+def test_create_user_unauthenticated_access():
+    app = create_app()
+    app.config["TESTING"] = True
+    client = app.test_client()
+
+    with patch("src.presentation.api.v1.routes.user_routes.get_db_context") as mock_db:
+        mock_session = MagicMock()
+        mock_db.return_value.__enter__.return_value = mock_session
+
+        response = client.post("/api/v1/users/", json={
+            "email": "user@example.com",
+            "password": "password123",
+            "full_name": "John Doe",
+            "role": "caregiver"
+        })
+
+        if response.status_code != 401:
+             pytest.fail(f"VULNERABLE: POST /api/v1/users/ does not require authentication! Status: {response.status_code}")
+
+        assert response.status_code == 401, f"Expected 401, got {response.status_code}"
