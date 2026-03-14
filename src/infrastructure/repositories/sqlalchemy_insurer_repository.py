@@ -21,42 +21,40 @@ from src.infrastructure.database.models.insurer_model import InsurerModel
 
 class SQLAlchemyInsurerRepository(InsurerRepository):
     """SQLAlchemy implementation of InsurerRepository."""
-    
+
     def __init__(self, session: Session) -> None:
         self._session = session
-    
+
     async def create(self, insurer: Insurer) -> Insurer:
         """Create a new insurer."""
         insurer_model = self._to_model(insurer)
         self._session.add(insurer_model)
         self._session.flush()
         return self._to_entity(insurer_model)
-    
+
     async def get_by_id(self, insurer_id: UUID) -> Optional[Insurer]:
         """Get insurer by ID."""
-        insurer_model = self._session.query(InsurerModel).filter(
-            InsurerModel.id == insurer_id
-        ).first()
-        
+        insurer_model = self._session.get(InsurerModel, insurer_id)
+
         return self._to_entity(insurer_model) if insurer_model else None
-    
+
     async def get_by_cnpj(self, cnpj: str) -> Optional[Insurer]:
         """Get insurer by CNPJ."""
         cnpj_numbers = ''.join(filter(str.isdigit, cnpj))
         insurer_model = self._session.query(InsurerModel).filter(
             InsurerModel.cnpj == cnpj_numbers
         ).first()
-        
+
         return self._to_entity(insurer_model) if insurer_model else None
-    
+
     async def get_by_registration_number(self, registration_number: str) -> Optional[Insurer]:
         """Get insurer by ANS registration number."""
         insurer_model = self._session.query(InsurerModel).filter(
             InsurerModel.registration_number == registration_number
         ).first()
-        
+
         return self._to_entity(insurer_model) if insurer_model else None
-    
+
     async def list(
         self,
         search: Optional[str] = None,
@@ -68,7 +66,7 @@ class SQLAlchemyInsurerRepository(InsurerRepository):
     ) -> tuple[list[Insurer], int]:
         """List insurers with filters."""
         query = self._session.query(InsurerModel)
-        
+
         if search:
             search_filter = f"%{search}%"
             query = query.filter(
@@ -78,27 +76,27 @@ class SQLAlchemyInsurerRepository(InsurerRepository):
                     InsurerModel.cnpj.like(search_filter),
                 )
             )
-        
+
         if type:
             query = query.filter(InsurerModel.type == type.value)
-        
+
         if status:
             query = query.filter(InsurerModel.status == status.value)
-        
+
         # TODO: Implement has_active_plans filter with JSON query
-        
+
         total = query.count()
         insurers = query.offset(skip).limit(limit).all()
-        
+
         return [self._to_entity(model) for model in insurers], total
-    
+
     async def update(self, insurer: Insurer) -> Insurer:
         """Update an insurer."""
         insurer_model = self._to_model(insurer)
         self._session.merge(insurer_model)
         self._session.flush()
         return self._to_entity(insurer_model)
-    
+
     async def delete(self, insurer_id: UUID) -> bool:
         """Delete an insurer."""
         result = self._session.query(InsurerModel).filter(
@@ -106,7 +104,7 @@ class SQLAlchemyInsurerRepository(InsurerRepository):
         ).delete()
         self._session.flush()
         return result > 0
-    
+
     @staticmethod
     def _to_model(insurer: Insurer) -> InsurerModel:
         """Convert domain entity to database model."""
@@ -149,7 +147,7 @@ class SQLAlchemyInsurerRepository(InsurerRepository):
             created_at=insurer.created_at,
             updated_at=insurer.updated_at,
         )
-    
+
     @staticmethod
     def _to_entity(model: InsurerModel) -> Insurer:
         """Convert database model to domain entity."""
