@@ -1,0 +1,3 @@
+## 2024-05-24 - Accessible Emojis and Dark Mode in UI
+**Learning:** Emojis used in UI elements like links or buttons can be read literally by screen readers (e.g., "Page facing up API Documentation"), which causes confusion. Also, hardcoded colors can make text unreadable in dark mode or not meet contrast standards.
+**Action:** Always wrap decorative emojis in `<span aria-hidden="true">` and add a descriptive `aria-label` to the parent interactive element. Ensure all key UI colors (text, backgrounds, button backgrounds) are defined as CSS variables with `@media (prefers-color-scheme: dark)` overrides to support system dark themes natively. For dark mode buttons, `#1e6bb8` ensures AA contrast against white text while matching the brand.
