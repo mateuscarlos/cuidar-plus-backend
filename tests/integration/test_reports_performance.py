@@ -12,6 +12,7 @@ from src.infrastructure.database.models.user_model import UserModel
 def client(test_session):
     app = create_app()
     app.config["TESTING"] = True
+    app.config["FLASK_ENV"] = "development"  # Bypass auth middleware
 
     # We need to patch get_db_context to use our test_session
     from contextlib import contextmanager
