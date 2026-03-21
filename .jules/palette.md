@@ -1,0 +1,3 @@
+## 2024-05-24 - Improve Emoji Accessibility in UI Elements
+**Learning:** Emojis used for visual flair in links and buttons can be confusing for screen readers, as they announce the literal description of the emoji (e.g., "Page facing up API Documentation").
+**Action:** Always wrap decorative emojis in `<span aria-hidden="true">` and provide a clear, descriptive `aria-label` on the parent interactive element to ensure a seamless experience for screen reader users.
