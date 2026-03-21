@@ -40,3 +40,21 @@ def test_get_user_unauthenticated_access():
 
         if response.status_code != 401:
              pytest.fail(f"VULNERABLE: /api/v1/users/{user_id} does not require authentication! Status: {response.status_code}")
+
+def test_create_user_unauthenticated_access():
+    app = create_app()
+    app.config["TESTING"] = True
+    client = app.test_client()
+
+    with patch('src.presentation.api.middlewares.auth_middleware.settings.FLASK_ENV', 'production'):
+        response = client.post("/api/v1/users/", json={
+            "email": "test@example.com",
+            "password": "password",
+            "full_name": "Test",
+            "role": "admin"
+        })
+
+        if response.status_code in (201, 400, 500):
+             pytest.fail(f"VULNERABLE: /api/v1/users/ (POST) is accessible without authentication! Status: {response.status_code}")
+
+        assert response.status_code == 401
