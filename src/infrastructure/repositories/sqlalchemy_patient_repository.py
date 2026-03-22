@@ -27,9 +27,7 @@ class SQLAlchemyPatientRepository(PatientRepository):
     
     def find_by_id(self, patient_id: UUID) -> Optional[Patient]:
         """Find patient by ID."""
-        patient_model = self._session.query(PatientModel).filter(
-            PatientModel.id == patient_id
-        ).first()
+        patient_model = self._session.get(PatientModel, patient_id)
         
         return self._to_entity(patient_model) if patient_model else None
     

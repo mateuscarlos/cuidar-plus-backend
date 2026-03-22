@@ -61,9 +61,7 @@ def get_provider(provider_id: str):
     """Get provider by ID."""
     try:
         with get_db_context() as session:
-            provider = session.query(ProviderModel).filter(
-                ProviderModel.id == UUID(provider_id)
-            ).first()
+            provider = session.get(ProviderModel, UUID(provider_id))
             
             if not provider:
                 return jsonify({"error": "Provider not found"}), 404

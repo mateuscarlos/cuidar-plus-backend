@@ -72,9 +72,7 @@ def get_inventory_item(item_id: str):
     """Get inventory item by ID."""
     try:
         with get_db_context() as session:
-            item = session.query(InventoryItemModel).filter(
-                InventoryItemModel.id == UUID(item_id)
-            ).first()
+            item = session.get(InventoryItemModel, UUID(item_id))
             
             if not item:
                 return jsonify({"error": "Item not found"}), 404

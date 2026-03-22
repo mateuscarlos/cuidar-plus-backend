@@ -31,9 +31,7 @@ class SQLAlchemyUserRepository(UserRepository):
     
     def find_by_id(self, user_id: UUID) -> Optional[User]:
         """Find user by ID."""
-        user_model = self._session.query(UserModel).filter(
-            UserModel.id == user_id
-        ).first()
+        user_model = self._session.get(UserModel, user_id)
         
         return self._to_entity(user_model) if user_model else None
     
