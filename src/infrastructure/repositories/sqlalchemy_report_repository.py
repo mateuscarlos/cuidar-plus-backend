@@ -26,9 +26,7 @@ class SQLAlchemyReportRepository(ReportRepository):
     
     async def get_by_id(self, report_id: UUID) -> Optional[Report]:
         """Get report by ID."""
-        report_model = self._session.query(ReportModel).filter(
-            ReportModel.id == report_id
-        ).first()
+        report_model = self._session.get(ReportModel, report_id)
         
         return self._to_entity(report_model) if report_model else None
     

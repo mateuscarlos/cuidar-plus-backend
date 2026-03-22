@@ -34,9 +34,7 @@ class SQLAlchemyInsurerRepository(InsurerRepository):
     
     async def get_by_id(self, insurer_id: UUID) -> Optional[Insurer]:
         """Get insurer by ID."""
-        insurer_model = self._session.query(InsurerModel).filter(
-            InsurerModel.id == insurer_id
-        ).first()
+        insurer_model = self._session.get(InsurerModel, insurer_id)
         
         return self._to_entity(insurer_model) if insurer_model else None
     

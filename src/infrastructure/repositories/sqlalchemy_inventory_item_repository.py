@@ -33,9 +33,7 @@ class SQLAlchemyInventoryItemRepository(InventoryItemRepository):
     
     async def get_by_id(self, item_id: UUID) -> Optional[InventoryItem]:
         """Get inventory item by ID."""
-        item_model = self._session.query(InventoryItemModel).filter(
-            InventoryItemModel.id == item_id
-        ).first()
+        item_model = self._session.get(InventoryItemModel, item_id)
         
         return self._to_entity(item_model) if item_model else None
     

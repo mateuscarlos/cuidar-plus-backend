@@ -37,9 +37,7 @@ class SQLAlchemyProviderRepository(ProviderRepository):
     
     async def get_by_id(self, provider_id: UUID) -> Optional[Provider]:
         """Get provider by ID."""
-        provider_model = self._session.query(ProviderModel).filter(
-            ProviderModel.id == provider_id
-        ).first()
+        provider_model = self._session.get(ProviderModel, provider_id)
         
         return self._to_entity(provider_model) if provider_model else None
     
