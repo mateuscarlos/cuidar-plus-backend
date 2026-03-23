@@ -77,6 +77,11 @@
 
         .btn:hover {
             background-color: #185a9d;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
         }
 
         .btn:focus {
@@ -114,10 +119,10 @@
 
         <div class="links">
             <a href="/api/docs" class="btn">
-                📄 API Documentation
+                <span aria-hidden="true">📄</span> API Documentation
             </a>
             <a href="/health" class="btn">
-                💓 Health Check
+                <span aria-hidden="true">💓</span> Health Check
             </a>
         </div>
     </main>
