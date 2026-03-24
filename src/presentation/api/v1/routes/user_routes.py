@@ -70,7 +70,7 @@ def create_user():
     except ApplicationException as e:
         return jsonify({"error": e.message, "code": e.code}), 400
     except ValueError as e:
-        return jsonify({"error": str(e)}), 400
+        return jsonify({"error": "An error occurred"}), 400
     except Exception as e:
         return jsonify({"error": "Internal server error"}), 500
 
@@ -119,7 +119,7 @@ def list_users():
             }), 200
 
     except Exception as e:
-        return jsonify({"error": "Internal server error", "message": str(e)}), 500
+        return jsonify({"error": "Internal server error"}), 500
 
 
 @user_bp.route("/<user_id>", methods=["GET"])

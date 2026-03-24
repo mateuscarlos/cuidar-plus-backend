@@ -8,7 +8,7 @@ from src.shared.exceptions.domain_exception import DomainException
 
 def register_error_handlers(app):
     """Register error handlers for the Flask app."""
-    
+
     @app.errorhandler(ApplicationException)
     def handle_application_exception(e):
         """Handle application-level exceptions."""
@@ -16,7 +16,7 @@ def register_error_handlers(app):
             "error": e.message,
             "code": e.code,
         }), 400
-    
+
     @app.errorhandler(DomainException)
     def handle_domain_exception(e):
         """Handle domain-level exceptions."""
@@ -24,15 +24,15 @@ def register_error_handlers(app):
             "error": e.message,
             "code": "DOMAIN_ERROR",
         }), 400
-    
+
     @app.errorhandler(ValueError)
     def handle_value_error(e):
         """Handle validation errors."""
         return jsonify({
-            "error": str(e),
+            "error": "Validation error",
             "code": "VALIDATION_ERROR",
         }), 400
-    
+
     @app.errorhandler(HTTPException)
     def handle_http_exception(e):
         """Handle HTTP exceptions."""
@@ -40,7 +40,7 @@ def register_error_handlers(app):
             "error": e.description,
             "code": e.name,
         }), e.code
-    
+
     @app.errorhandler(Exception)
     def handle_generic_exception(e):
         """Handle unexpected exceptions."""
