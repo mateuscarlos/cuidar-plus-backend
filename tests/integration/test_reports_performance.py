@@ -7,6 +7,7 @@ from src.infrastructure.database.models.patient_model import PatientModel
 from src.infrastructure.database.models.medication_model import MedicationModel
 from src.infrastructure.database.models.appointment_model import AppointmentModel
 from src.infrastructure.database.models.user_model import UserModel
+import src.presentation.api.middlewares.auth_middleware
 
 @pytest.fixture
 def client(test_session):
@@ -27,6 +28,7 @@ def client(test_session):
         with app.test_client() as client:
             yield client
 
+@patch("src.presentation.api.middlewares.auth_middleware.settings.FLASK_ENV", "development")
 def test_get_summary_performance(client, test_session):
     # Setup data
     # Create a caregiver
