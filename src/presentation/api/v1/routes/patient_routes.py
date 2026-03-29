@@ -24,12 +24,12 @@ def list_all_patients():
     try:
         page = request.args.get("page", 1, type=int)
         page_size = request.args.get("pageSize", 20, type=int)
-        
+
         with get_db_context() as session:
             from src.infrastructure.database.models.patient_model import PatientModel
             patients = session.query(PatientModel).offset((page - 1) * page_size).limit(page_size).all()
             total = session.query(PatientModel).count()
-            
+
             return jsonify({
                 "data": [
                     {
@@ -52,16 +52,16 @@ def list_all_patients():
                     "totalPages": (total + page_size - 1) // page_size
                 }
             }), 200
-    
-    except Exception as e:
-        return jsonify({"error": "Internal server error", "message": str(e)}), 500
+
+    except Exception:
+        return jsonify({"error": "Internal server error"}), 500
 
 
 @patient_bp.route("/", methods=["POST"])
 def create_patient():
     """
     Create a new patient.
-    
+
     Request body:
     {
         "caregiver_id": "...",
@@ -80,17 +80,17 @@ def create_patient():
     """
     try:
         data = request.get_json()
-        
+
         required_fields = [
             "caregiver_id", "full_name", "cpf", "date_of_birth", "gender",
             "address", "phone", "emergency_contact", "emergency_phone"
         ]
         if not all(field in data for field in required_fields):
             return jsonify({"error": "Missing required fields"}), 400
-        
+
         # Parse date
         date_of_birth = datetime.strptime(data["date_of_birth"], "%Y-%m-%d").date()
-        
+
         input_dto = CreatePatientInput(
             caregiver_id=UUID(data["caregiver_id"]),
             full_name=data["full_name"],
@@ -105,14 +105,14 @@ def create_patient():
             allergies=data.get("allergies"),
             observations=data.get("observations"),
         )
-        
+
         with get_db_context() as session:
             patient_repository = SQLAlchemyPatientRepository(session)
             user_repository = SQLAlchemyUserRepository(session)
-            
+
             use_case = CreatePatientUseCase(patient_repository, user_repository)
             output = use_case.execute(input_dto)
-            
+
             return jsonify({
                 "id": str(output.id),
                 "caregiver_id": str(output.caregiver_id),
@@ -121,12 +121,12 @@ def create_patient():
                 "age": output.age,
                 "gender": output.gender,
             }), 201
-    
+
     except ApplicationException as e:
         return jsonify({"error": e.message, "code": e.code}), 400
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
-    except Exception as e:
+    except Exception:
         return jsonify({"error": "Internal server error"}), 500
 
 
@@ -134,7 +134,7 @@ def create_patient():
 def list_patients_by_caregiver(caregiver_id: str):
     """
     List all patients for a specific caregiver.
-    
+
     Response:
     {
         "patients": [
@@ -151,12 +151,12 @@ def list_patients_by_caregiver(caregiver_id: str):
     """
     try:
         caregiver_uuid = UUID(caregiver_id)
-        
+
         with get_db_context() as session:
             patient_repository = SQLAlchemyPatientRepository(session)
             use_case = ListPatientsByCaregiverUseCase(patient_repository)
             output = use_case.execute(caregiver_uuid)
-            
+
             return jsonify({
                 "patients": [
                     {
@@ -170,8 +170,8 @@ def list_patients_by_caregiver(caregiver_id: str):
                 ],
                 "total": output.total,
             }), 200
-    
+
     except ValueError:
         return jsonify({"error": "Invalid caregiver ID format"}), 400
-    except Exception as e:
+    except Exception:
         return jsonify({"error": "Internal server error"}), 500
