@@ -17,26 +17,26 @@ def list_inventory_items():
         search = request.args.get("search")
         category = request.args.get("category")
         status = request.args.get("status")
-        
+
         with get_db_context() as session:
             query = session.query(InventoryItemModel)
-            
+
             if search:
                 search_filter = f"%{search}%"
                 query = query.filter(
                     InventoryItemModel.name.ilike(search_filter) |
                     InventoryItemModel.code.like(search_filter)
                 )
-            
+
             if category:
                 query = query.filter(InventoryItemModel.category == category)
-            
+
             if status:
                 query = query.filter(InventoryItemModel.status == status)
-            
+
             total = query.count()
             items = query.offset((page - 1) * page_size).limit(page_size).all()
-            
+
             return jsonify({
                 "data": [
                     {
@@ -62,7 +62,7 @@ def list_inventory_items():
                     "totalPages": (total + page_size - 1) // page_size,
                 }
             }), 200
-    
+
     except Exception as e:
         return jsonify({"error": "Internal server error", "message": str(e)}), 500
 
@@ -72,13 +72,11 @@ def get_inventory_item(item_id: str):
     """Get inventory item by ID."""
     try:
         with get_db_context() as session:
-            item = session.query(InventoryItemModel).filter(
-                InventoryItemModel.id == UUID(item_id)
-            ).first()
-            
+            item = session.get(InventoryItemModel, UUID(item_id))
+
             if not item:
                 return jsonify({"error": "Item not found"}), 404
-            
+
             return jsonify({
                 "id": str(item.id),
                 "name": item.name,
@@ -101,7 +99,7 @@ def get_inventory_item(item_id: str):
                 "createdAt": item.created_at.isoformat(),
                 "updatedAt": item.updated_at.isoformat(),
             }), 200
-    
+
     except ValueError:
         return jsonify({"error": "Invalid UUID"}), 400
     except Exception as e:
@@ -116,7 +114,7 @@ def get_low_stock_items():
             items = session.query(InventoryItemModel).filter(
                 InventoryItemModel.quantity <= InventoryItemModel.min_quantity
             ).limit(100).all()
-            
+
             return jsonify({
                 "data": [
                     {
@@ -131,6 +129,6 @@ def get_low_stock_items():
                 ],
                 "total": len(items),
             }), 200
-    
+
     except Exception as e:
         return jsonify({"error": "Internal server error", "message": str(e)}), 500
