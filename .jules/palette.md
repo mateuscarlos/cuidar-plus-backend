@@ -1,0 +1,3 @@
+## 2024-05-19 - Hide Decorative Emojis from Screen Readers
+**Learning:** Decorative emojis used as icons (like 📄 and 💓) create a significant cognitive load for screen reader users because the screen reader attempts to read out the emoji description (e.g., "page with text" or "beating heart"), disrupting the flow of the actual interactive element text.
+**Action:** Always wrap decorative emojis within interactive elements (buttons, links) in a `<span aria-hidden="true">` to hide them from assistive technologies, ensuring the screen reader only reads the meaningful text (e.g., "API Documentation" or "Health Check").
