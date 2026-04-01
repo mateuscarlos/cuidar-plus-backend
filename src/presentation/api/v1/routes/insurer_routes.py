@@ -27,7 +27,7 @@ insurer_bp = Blueprint("insurers", __name__, url_prefix="/api/v1/insurers")
 async def list_insurers():
     """
     List insurers with filters.
-    
+
     Query params:
     - search: Search term
     - type: Insurer type
@@ -44,12 +44,12 @@ async def list_insurers():
             page=request.args.get("page", 1, type=int),
             page_size=request.args.get("pageSize", 50, type=int),
         )
-        
+
         with get_db_context() as session:
             repository = SQLAlchemyInsurerRepository(session)
             use_case = ListInsurersUseCase(repository)
             output = await use_case.execute(input_dto)
-            
+
             return jsonify({
                 "data": [
                     {
@@ -71,16 +71,16 @@ async def list_insurers():
                     "totalPages": (output.total + output.page_size - 1) // output.page_size,
                 }
             }), 200
-    
-    except Exception as e:
-        return jsonify({"error": "Internal server error", "message": str(e)}), 500
+
+    except Exception:
+        return jsonify({"error": "Internal server error"}), 500
 
 
 @insurer_bp.route("/", methods=["POST"])
 async def create_insurer():
     """
     Create a new insurer.
-    
+
     Request body:
     {
         "name": "Sul América Seguros",
@@ -106,14 +106,14 @@ async def create_insurer():
     """
     try:
         data = request.get_json()
-        
+
         required_fields = [
             "name", "tradeName", "cnpj", "registrationNumber", "type",
             "phone", "email", "address"
         ]
         if not all(field in data for field in required_fields):
             return jsonify({"error": "Missing required fields"}), 400
-        
+
         input_dto = CreateInsurerInput(
             name=data["name"],
             trade_name=data["tradeName"],
@@ -127,12 +127,12 @@ async def create_insurer():
             logo=data.get("logo"),
             notes=data.get("notes"),
         )
-        
+
         with get_db_context() as session:
             repository = SQLAlchemyInsurerRepository(session)
             use_case = CreateInsurerUseCase(repository)
             output = await use_case.execute(input_dto)
-            
+
             return jsonify({
                 "id": str(output.id),
                 "name": output.name,
@@ -140,13 +140,13 @@ async def create_insurer():
                 "cnpj": output.cnpj,
                 "status": output.status,
             }), 201
-    
+
     except ApplicationException as e:
         return jsonify({"error": e.message, "code": e.code}), 400
-    except ValueError as e:
-        return jsonify({"error": str(e)}), 400
-    except Exception as e:
-        return jsonify({"error": "Internal server error", "message": str(e)}), 500
+    except ValueError:
+        return jsonify({"error": "A validation error occurred"}), 400
+    except Exception:
+        return jsonify({"error": "Internal server error"}), 500
 
 
 @insurer_bp.route("/<insurer_id>", methods=["GET"])
@@ -156,10 +156,10 @@ async def get_insurer(insurer_id: str):
         with get_db_context() as session:
             repository = SQLAlchemyInsurerRepository(session)
             insurer = await repository.get_by_id(UUID(insurer_id))
-            
+
             if not insurer:
                 return jsonify({"error": "Insurer not found"}), 404
-            
+
             return jsonify({
                 "id": str(insurer.id),
                 "name": insurer.name,
@@ -199,11 +199,11 @@ async def get_insurer(insurer_id: str):
                 "createdAt": insurer.created_at.isoformat(),
                 "updatedAt": insurer.updated_at.isoformat(),
             }), 200
-    
+
     except ValueError:
         return jsonify({"error": "Invalid UUID"}), 400
-    except Exception as e:
-        return jsonify({"error": "Internal server error", "message": str(e)}), 500
+    except Exception:
+        return jsonify({"error": "Internal server error"}), 500
 
 
 @insurer_bp.route("/<insurer_id>", methods=["PUT"])
@@ -211,7 +211,7 @@ async def update_insurer(insurer_id: str):
     """Update an insurer."""
     try:
         data = request.get_json()
-        
+
         input_dto = UpdateInsurerInput(
             id=UUID(insurer_id),
             name=data.get("name"),
@@ -223,24 +223,24 @@ async def update_insurer(insurer_id: str):
             logo=data.get("logo"),
             notes=data.get("notes"),
         )
-        
+
         with get_db_context() as session:
             repository = SQLAlchemyInsurerRepository(session)
             use_case = UpdateInsurerUseCase(repository)
             output = await use_case.execute(input_dto)
-            
+
             return jsonify({
                 "id": str(output.id),
                 "name": output.name,
                 "status": output.status,
             }), 200
-    
+
     except ApplicationException as e:
         return jsonify({"error": e.message, "code": e.code}), 400
-    except ValueError as e:
-        return jsonify({"error": str(e)}), 400
-    except Exception as e:
-        return jsonify({"error": "Internal server error", "message": str(e)}), 500
+    except ValueError:
+        return jsonify({"error": "A validation error occurred"}), 400
+    except Exception:
+        return jsonify({"error": "Internal server error"}), 500
 
 
 @insurer_bp.route("/<insurer_id>", methods=["DELETE"])
@@ -250,13 +250,13 @@ async def delete_insurer(insurer_id: str):
         with get_db_context() as session:
             repository = SQLAlchemyInsurerRepository(session)
             success = await repository.delete(UUID(insurer_id))
-            
+
             if not success:
                 return jsonify({"error": "Insurer not found"}), 404
-            
+
             return jsonify({"message": "Insurer deleted successfully"}), 200
-    
+
     except ValueError:
         return jsonify({"error": "Invalid UUID"}), 400
-    except Exception as e:
-        return jsonify({"error": "Internal server error", "message": str(e)}), 500
+    except Exception:
+        return jsonify({"error": "Internal server error"}), 500
