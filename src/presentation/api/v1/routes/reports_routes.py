@@ -93,8 +93,8 @@ def get_summary():
                 "generated_at": datetime.now().isoformat()
             }), 200
 
-    except Exception as e:
-        return jsonify({"error": "Internal server error", "message": str(e)}), 500
+    except Exception:
+        return jsonify({"error": "Internal server error"}), 500
 
 
 @reports_bp.route("/summary/start-date/<start_date>/end-date/<end_date>", methods=["GET"])
@@ -132,7 +132,7 @@ def get_summary_by_period(start_date: str, end_date: str):
                 "generated_at": datetime.now().isoformat()
             }), 200
 
-    except ValueError as e:
-        return jsonify({"error": "Invalid date format", "message": str(e)}), 400
-    except Exception as e:
-        return jsonify({"error": "Internal server error", "message": str(e)}), 500
+    except ValueError:
+        return jsonify({"error": "Invalid date format"}), 400
+    except Exception:
+        return jsonify({"error": "Internal server error"}), 500
