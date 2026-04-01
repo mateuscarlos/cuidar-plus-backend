@@ -1,5 +1,6 @@
 """Patient Routes."""
 from flask import Blueprint, request, jsonify
+from src.presentation.api.middlewares.auth_middleware import require_auth
 from uuid import UUID
 from datetime import datetime
 
@@ -17,6 +18,7 @@ patient_bp = Blueprint("patients", __name__, url_prefix="/api/v1/patients")
 
 
 @patient_bp.route("/", methods=["GET"])
+@require_auth
 def list_all_patients():
     """
     List all patients with pagination.
@@ -58,6 +60,7 @@ def list_all_patients():
 
 
 @patient_bp.route("/", methods=["POST"])
+@require_auth
 def create_patient():
     """
     Create a new patient.
@@ -131,6 +134,7 @@ def create_patient():
 
 
 @patient_bp.route("/caregiver/<caregiver_id>", methods=["GET"])
+@require_auth
 def list_patients_by_caregiver(caregiver_id: str):
     """
     List all patients for a specific caregiver.

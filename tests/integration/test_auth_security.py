@@ -24,3 +24,14 @@ def test_get_user_requires_auth(client):
     # Use a dummy UUID
     response = client.get("/api/v1/users/123e4567-e89b-12d3-a456-426614174000")
     assert response.status_code == 401, f"Expected 401, got {response.status_code}"
+
+def test_routes_require_auth(client):
+    routes = [
+        "/api/v1/patients/",
+        "/api/v1/reports/",
+        "/api/v1/providers/",
+        "/api/v1/inventory/",
+    ]
+    for route in routes:
+        response = client.get(route)
+        assert response.status_code == 401, f"Expected 401, got {response.status_code} for {route}"

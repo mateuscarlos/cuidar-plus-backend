@@ -1,5 +1,6 @@
 """Insurer Routes."""
 from flask import Blueprint, jsonify, request
+from src.presentation.api.middlewares.auth_middleware import require_auth
 from uuid import UUID
 
 from src.application.use_cases.insurers.create_insurer import (
@@ -24,6 +25,7 @@ insurer_bp = Blueprint("insurers", __name__, url_prefix="/api/v1/insurers")
 
 
 @insurer_bp.route("/", methods=["GET"])
+@require_auth
 async def list_insurers():
     """
     List insurers with filters.
@@ -77,6 +79,7 @@ async def list_insurers():
 
 
 @insurer_bp.route("/", methods=["POST"])
+@require_auth
 async def create_insurer():
     """
     Create a new insurer.
@@ -150,6 +153,7 @@ async def create_insurer():
 
 
 @insurer_bp.route("/<insurer_id>", methods=["GET"])
+@require_auth
 async def get_insurer(insurer_id: str):
     """Get insurer by ID."""
     try:
@@ -207,6 +211,7 @@ async def get_insurer(insurer_id: str):
 
 
 @insurer_bp.route("/<insurer_id>", methods=["PUT"])
+@require_auth
 async def update_insurer(insurer_id: str):
     """Update an insurer."""
     try:
@@ -244,6 +249,7 @@ async def update_insurer(insurer_id: str):
 
 
 @insurer_bp.route("/<insurer_id>", methods=["DELETE"])
+@require_auth
 async def delete_insurer(insurer_id: str):
     """Delete an insurer."""
     try:

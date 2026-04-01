@@ -63,7 +63,9 @@ def test_get_summary_performance(client, test_session):
     test_session.commit()
 
     # Run the test
-    response = client.get("/api/v1/reports/summary")
+    # Add auth mock for auth middleware
+    with patch("src.presentation.api.middlewares.auth_middleware.settings.FLASK_ENV", "development"):
+        response = client.get("/api/v1/reports/summary")
 
     assert response.status_code == 200
     data = response.get_json()
