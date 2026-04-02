@@ -23,7 +23,8 @@ def client(test_session):
         except Exception:
             pass
 
-    with patch("src.presentation.api.v1.routes.reports_routes.get_db_context", side_effect=mock_get_db_context):
+    with patch("src.presentation.api.v1.routes.reports_routes.get_db_context", side_effect=mock_get_db_context), \
+         patch("src.presentation.api.middlewares.auth_middleware.settings.FLASK_ENV", "development"):
         with app.test_client() as client:
             yield client
 
