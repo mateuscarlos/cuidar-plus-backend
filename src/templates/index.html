@@ -79,7 +79,7 @@
             background-color: #185a9d;
         }
 
-        .btn:focus {
+        .btn:focus-visible {
             outline: 3px solid var(--accent-color);
             outline-offset: 2px;
         }
@@ -114,10 +114,10 @@
 
         <div class="links">
             <a href="/api/docs" class="btn">
-                📄 API Documentation
+                <span aria-hidden="true">📄</span> API Documentation
             </a>
             <a href="/health" class="btn">
-                💓 Health Check
+                <span aria-hidden="true">💓</span> Health Check
             </a>
         </div>
     </main>
