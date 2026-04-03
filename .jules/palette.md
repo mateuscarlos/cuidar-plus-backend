@@ -1,0 +1,3 @@
+## 2024-04-03 - Improve Button Accessibility and Focus States
+**Learning:** Decorative emojis in links/buttons are read aloud by screen readers, creating noise for users relying on assistive technologies. Also, using `:focus` on buttons causes an unsightly outline when clicked with a mouse, whereas `:focus-visible` only shows the outline when navigating with a keyboard, providing a cleaner mouse experience while maintaining accessibility.
+**Action:** Always wrap decorative emojis in `<span aria-hidden="true">`. Use `:focus-visible` instead of `:focus` for interactive elements to improve the mouse user experience without sacrificing keyboard accessibility.
