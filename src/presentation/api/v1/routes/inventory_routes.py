@@ -16,12 +16,12 @@ def list_inventory():
     try:
         page = request.args.get("page", 1, type=int)
         page_size = request.args.get("pageSize", 20, type=int)
-        
+
         with get_db_context() as session:
             from src.infrastructure.database.models.medication_model import MedicationModel
             medications = session.query(MedicationModel).offset((page - 1) * page_size).limit(page_size).all()
             total = session.query(MedicationModel).count()
-            
+
             return jsonify({
                 "data": [
                     {
@@ -43,9 +43,9 @@ def list_inventory():
                     "totalPages": (total + page_size - 1) // page_size
                 }
             }), 200
-    
-    except Exception as e:
-        return jsonify({"error": "Internal server error", "message": str(e)}), 500
+
+    except Exception:
+        return jsonify({"error": "Internal server error"}), 500
 
 
 @inventory_bp.route("/patient/<patient_id>", methods=["GET"])
@@ -55,13 +55,13 @@ def list_inventory_by_patient(patient_id: str):
     """
     try:
         patient_uuid = UUID(patient_id)
-        
+
         with get_db_context() as session:
             from src.infrastructure.database.models.medication_model import MedicationModel
             medications = session.query(MedicationModel).filter(
                 MedicationModel.patient_id == patient_uuid
             ).all()
-            
+
             return jsonify({
                 "medications": [
                     {
@@ -80,8 +80,8 @@ def list_inventory_by_patient(patient_id: str):
                 ],
                 "total": len(medications),
             }), 200
-    
+
     except ValueError:
         return jsonify({"error": "Invalid patient ID format"}), 400
-    except Exception as e:
-        return jsonify({"error": "Internal server error", "message": str(e)}), 500
+    except Exception:
+        return jsonify({"error": "Internal server error"}), 500
