@@ -47,9 +47,12 @@ class SQLAlchemyUserRepository(UserRepository):
     
     def exists_by_email(self, email: Email) -> bool:
         """Check if user exists by email."""
-        return self._session.query(UserModel).filter(
+        # ⚡ Bolt Optimization: Using .query(Model.id)...first() is not None
+        # avoids executing an inefficient COUNT(*) aggregate subquery,
+        # reducing memory overhead and database round-trip time.
+        return self._session.query(UserModel.id).filter(
             UserModel.email == str(email)
-        ).count() > 0
+        ).first() is not None
     
     def delete(self, user_id: UUID) -> None:
         """Delete user by ID."""
