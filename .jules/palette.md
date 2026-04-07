@@ -1,0 +1,3 @@
+## 2024-04-07 - Accessibility improvements for homepage links
+**Learning:** Decorative emojis in interactive elements (like buttons or links) can unnecessarily clutter the experience for screen reader users, adding cognitive load. Furthermore, standard `:focus` outlines can create visually unappealing experiences for mouse users when clicking buttons.
+**Action:** Always wrap decorative emojis within `<span aria-hidden="true">` to hide them from assistive technologies. Use `:focus-visible` instead of `:focus` to maintain strong visual focus indicators only for keyboard navigation, keeping the UI clean for pointer device interactions.
