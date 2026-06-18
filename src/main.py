@@ -4,8 +4,10 @@ from flask_cors import CORS
 
 from src.config import get_settings
 from src.presentation.api.middlewares.error_handler import register_error_handlers
+from src.presentation.api.v1.routes.appointment_routes import appointment_bp
 from src.presentation.api.v1.routes.auth_routes import auth_bp
 from src.presentation.api.v1.routes.inventory_routes import inventory_bp
+from src.presentation.api.v1.routes.medication_routes import medication_bp
 from src.presentation.api.v1.routes.patient_routes import patient_bp
 from src.presentation.api.v1.routes.reports_routes import reports_bp
 from src.presentation.api.v1.routes.user_routes import user_bp
@@ -36,6 +38,8 @@ def create_app() -> Flask:
     app.register_blueprint(auth_bp)
     app.register_blueprint(user_bp)
     app.register_blueprint(patient_bp)
+    app.register_blueprint(medication_bp)
+    app.register_blueprint(appointment_bp)
     app.register_blueprint(inventory_bp)
     app.register_blueprint(reports_bp)
 
